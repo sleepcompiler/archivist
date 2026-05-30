@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Archivist - Semantic Clipboard</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="theme-system">
+
+  <div class="app-layout">
+    <!-- ─── SIDEBAR ─── -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="app-title">
+          <svg class="app-logo" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          <span>Archivist</span>
+        </div>
+        <button id="btnOpenExplorer" class="btn-icon" title="Open workspace folder in system file explorer" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="workspace-picker">
+        <div class="section-label">Workspace Folder</div>
+        <button id="btnSelectFolder" class="btn-picker">
+          <span id="lblFolderName">Choose folder...</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- File Navigation Tree -->
+      <div class="file-nav">
+        <div class="section-label">Markdown Notes</div>
+        <div class="file-tree-container">
+          <ul id="fileList" class="file-list">
+            <!-- Populated dynamically -->
+            <li class="file-list-empty">No workspace selected</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Status Toggle & Settings at Bottom -->
+      <div class="sidebar-footer">
+        <div class="status-panel">
+          <div class="status-label">
+            <span class="status-dot active" id="statusDot"></span>
+            <span id="lblStatus">Monitoring active</span>
+          </div>
+          <button id="btnToggleMonitor" class="btn-toggle-switch" title="Pause/Resume clipboard monitoring">
+            <span class="slider"></span>
+          </button>
+        </div>
+        <button id="btnOpenSettings" class="btn-footer">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ─── MAIN WORKSPACE ─── -->
+    <main class="workspace">
+      <!-- Tabs header -->
+      <header class="workspace-header">
+        <div class="tabs">
+          <button id="tabNotes" class="tab active" data-tab="paneNotes">Workspace</button>
+          <button id="tabGraph" class="tab" data-tab="paneGraph">Semantic Graph</button>
+        </div>
+        <div class="workspace-actions">
+          <div class="search-box">
+            <input type="text" id="txtSearch" placeholder="Search clips & notes..." disabled>
+            <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+        </div>
+      </header>
+
+      <!-- Viewports container -->
+      <div class="workspace-body">
+        
+        <!-- PANE 1: MARKDOWN WORKSPACE -->
+        <div id="paneNotes" class="tab-pane active">
+          <div class="notes-workspace-layout">
+            <!-- Sub-Sidebar: Active Note Header & Excerpt metadata -->
+            <div class="note-editor-container">
+              <div class="note-toolbar">
+                <div class="active-note-info">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                  <span id="lblActiveNoteName">Select a note</span>
+                </div>
+                <div class="note-toolbar-actions">
+                  <div class="segmented-control" id="modeSwitch">
+                    <button class="segment-btn active" data-mode="preview">Preview</button>
+                    <button class="segment-btn" data-mode="edit">Edit Source</button>
+                  </div>
+                  <button id="btnExportPDF" class="btn btn-secondary" title="Export this note to PDF" disabled>
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2m-2-4H7v8h10v-8z"/>
+                    </svg>
+                    <span>Print PDF</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Main editor/preview switchable wrapper -->
+              <div class="note-content-viewport">
+                <!-- Preview Render -->
+                <div id="mdPreview" class="markdown-body">
+                  <div class="empty-state">
+                    <h3>No document selected</h3>
+                    <p>Select a markdown file from the sidebar, or configure your workspace directory to start logging clipboard events.</p>
+                  </div>
+                </div>
+                <!-- Text Area Editor -->
+                <textarea id="txtEditor" class="markdown-editor" style="display: none;" placeholder="# Write markdown here..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 2: SEMANTIC GRAPH VIEW -->
+        <div id="paneGraph" class="tab-pane">
+          <div class="graph-container">
+            <canvas id="graphCanvas"></canvas>
+            <div class="graph-overlay-info">
+              <h3>Semantic Visualizer</h3>
+              <p>Clips closer to each other are semantically related. Drag nodes to move, scroll to zoom, hover to view excerpt, click to open.</p>
+              <div class="graph-legend">
+                <span class="legend-item"><span class="legend-dot" style="background-color: var(--accent-color);"></span>Coding</span>
+                <span class="legend-item"><span class="legend-dot" style="background-color: var(--warning-color);"></span>Research/Web</span>
+                <span class="legend-item"><span class="legend-dot" style="background-color: var(--success-color);"></span>Inbox/Misc</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ─── SETTINGS MODAL ─── -->
+  <div id="settingsModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>App Settings</h2>
+        <button id="btnCloseSettings" class="btn-close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Folder configuration -->
+        <div class="setting-group">
+          <label class="setting-label">Workspace Folder Location</label>
+          <div class="input-row">
+            <input type="text" id="txtSettingFolder" readonly placeholder="No folder selected">
+            <button id="btnSettingSelectFolder" class="btn btn-secondary">Browse...</button>
+          </div>
+          <p class="setting-desc">Clippings are automatically categorized and saved as `.md` files in this folder.</p>
+        </div>
+
+        <hr class="setting-divider">
+
+        <!-- AI Engine Configuration -->
+        <div class="setting-group">
+          <label class="setting-label">AI Summarization Engine</label>
+          <select id="selectAIEngine" class="native-select">
+            <option value="disabled">Disabled (No summaries, lightweight)</option>
+            <option value="local-wasm">Local WebGPU/Wasm (In-browser, Private)</option>
+            <option value="ollama">Local Ollama (Requires Ollama running)</option>
+            <option value="api">External AI API (Requires API Key)</option>
+          </select>
+          <p class="setting-desc">Choose how clippings are summarized and auto-titled. Runs offline by default.</p>
+        </div>
+
+        <!-- Ollama Config (Hidden conditionally) -->
+        <div id="groupOllamaConfig" class="setting-subgroup" style="display: none;">
+          <label class="setting-label">Ollama Model</label>
+          <input type="text" id="txtOllamaModel" placeholder="e.g. llama3.2">
+          <p class="setting-desc">Connects to `http://localhost:11434`. Make sure Ollama is running and the model is pulled (`ollama pull &lt;model&gt;`).</p>
+        </div>
+
+        <!-- API Key Config (Hidden conditionally) -->
+        <div id="groupApiConfig" class="setting-subgroup" style="display: none;">
+          <label class="setting-label">Groq / OpenAI API Key</label>
+          <input type="password" id="txtApiKey" placeholder="Enter key (e.g. gsk_...)">
+          <p class="setting-desc"><span class="warning-text">⚠️ Warning:</span> Using cloud APIs will send your clipboard contents to external servers for summary generation.</p>
+        </div>
+
+        <!-- Local Wasm Info Status -->
+        <div id="groupWasmStatus" class="setting-subgroup status-card" style="display: none;">
+          <div class="status-card-header">Local WebGPU Status</div>
+          <div id="wasmStatusText">Ready to initialize. Model: Qwen1.5-0.5B (~350MB). Will be cached in your local workspace.</div>
+          <div class="progress-bar-container" style="display: none;" id="wasmProgressContainer">
+            <div class="progress-bar-fill" id="wasmProgressBar"></div>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button id="btnSaveSettings" class="btn btn-primary">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print frame wrapper for PDF export (hidden offscreen) -->
+  <iframe id="printFrame" style="display: none;"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

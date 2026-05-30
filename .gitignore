@@ -1,0 +1,29 @@
+# Node.js
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Rust
+src-tauri/target/
+src-tauri/Cargo.lock
+
+# Operating System
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# App Local Cache
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Archivist Settings Cache
+src-tauri/settings.json
