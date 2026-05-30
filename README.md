@@ -10,14 +10,14 @@ It continuously monitors your system clipboard, automatically categorizes incomi
 
 ```mermaid
 flowchart TD
-    subgraph Rust Backend (System OS)
+    subgraph "Rust Backend (System OS)"
         Clipboard[System Clipboard] -- "arboard (polling 500ms)" --> MonitorThread[Clipboard Monitor Thread]
         MonitorThread -- "Event: new-clip" --> Frontend
         
         Disk[(Markdown Workspace)] <--> IPC[Tauri IPC Command Handlers]
     end
 
-    subgraph Frontend Client (Vite + Webview)
+    subgraph "Frontend Client (Vite + Webview)"
         Frontend[main.js] <--> WebWorker[Web Worker (worker.js)]
         WebWorker -- "Embeddings Pipeline" --> HF[Transformers.js / WebGPU]
         
