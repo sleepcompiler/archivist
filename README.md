@@ -1,4 +1,4 @@
-# Archivist 🗄️
+# Archivist
 
 Archivist is a **local-first, semantic markdown clipboard manager** built as a cross-platform desktop application using **Tauri v2**, **Rust**, and **Vanilla Javascript**. 
 
@@ -6,30 +6,30 @@ It continuously monitors your system clipboard, automatically categorizes incomi
 
 ---
 
-## 🎨 System Architecture
+## System Architecture
 
 ```mermaid
 flowchart TD
     subgraph "Rust Backend (System OS)"
-        Clipboard[System Clipboard] -- "arboard (polling 500ms)" --> MonitorThread[Clipboard Monitor Thread]
+        Clipboard[System Clipboard] -- "arboard (polling 500ms)" --> MonitorThread["Clipboard Monitor Thread"]
         MonitorThread -- "Event: new-clip" --> Frontend
         
-        Disk[(Markdown Workspace)] <--> IPC[Tauri IPC Command Handlers]
+        Disk[("Markdown Workspace")] <--> IPC["Tauri IPC Command Handlers"]
     end
 
     subgraph "Frontend Client (Vite + Webview)"
-        Frontend[main.js] <--> WebWorker[Web Worker (worker.js)]
-        WebWorker -- "Embeddings Pipeline" --> HF[Transformers.js / WebGPU]
+        Frontend["main.js"] <--> WebWorker["Web Worker (worker.js)"]
+        WebWorker -- "Embeddings Pipeline" --> HF["Transformers.js / WebGPU"]
         
         Frontend <--> IPC
-        Frontend --> Graph[Semantic Graph (graph.js)]
-        Frontend --> HTML[UI View (index.html)]
+        Frontend --> Graph["Semantic Graph (graph.js)"]
+        Frontend --> HTML["UI View (index.html)"]
     end
 ```
 
 ---
 
-## ✨ Core Features
+## Core Features
 
 *   **Background Clipboard Monitoring:** A lightweight Rust background thread polls the system clipboard at 500ms intervals, avoiding UI thread performance hits.
 *   **Semantic Categorization (Local AI):** Uses `@xenova/transformers` (`all-MiniLM-L6-v2`) in a dedicated Web Worker to extract text embeddings client-side. Clips are categorized into:
@@ -47,7 +47,7 @@ flowchart TD
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 archivist/
@@ -70,7 +70,7 @@ archivist/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -98,7 +98,7 @@ To build and run Archivist, ensure you have the following installed:
 
 ---
 
-## ⚙️ Configuration & Customization
+## Configuration & Customization
 
 When you open Archivist for the first time:
 1.  Select a **Workspace Folder**. All clips are saved here as `.md` files. A hidden file named `.archivist_metadata.json` stores embedding data for graph generation.
